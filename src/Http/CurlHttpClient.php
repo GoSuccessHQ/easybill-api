@@ -15,7 +15,7 @@ use GoSuccess\Easybill\Exception\TransportException;
 final class CurlHttpClient implements HttpClient
 {
     /**
-     * Reused across requests so cURL keeps the TLS/TCP connection alive.
+     * Reused across requests so cURL keeps the TLS/TCP connection alive for reads.
      */
     private ?CurlHandle $handle = null;
 
@@ -53,6 +53,10 @@ final class CurlHttpClient implements HttpClient
             \CURLOPT_CUSTOMREQUEST => $request->method->value,
             \CURLOPT_RETURNTRANSFER => true,
             \CURLOPT_FOLLOWLOCATION => false,
+            // When a reused connection drops before the response starts, cURL sends the
+            // request again on its own. A write may already have been processed by then,
+            // so it always gets a new connection, which cURL never repeats.
+            \CURLOPT_FRESH_CONNECT => $request->method !== Method::Get,
             \CURLOPT_HTTPHEADER => $this->formatHeaders($request->headers),
             \CURLOPT_TIMEOUT_MS => $this->milliseconds($this->timeout),
             \CURLOPT_CONNECTTIMEOUT_MS => $this->milliseconds($this->connectTimeout),

@@ -247,9 +247,7 @@ final readonly class Document extends AbstractModel
         $this->vatOption = $vatOption instanceof Undefined ? null : $vatOption;
         $this->fileFormatConfig = $fileFormatConfig instanceof Undefined ? [] : $fileFormatConfig;
         $this->explicit = self::explicitFields([
-            'address' => $address,
             'advanced_data_fields' => $advancedDataFields,
-            'label_address' => $labelAddress,
             'anonymize_due_date' => $anonymizeDueDate,
             'bank_debit_form' => $bankDebitForm,
             'calc_vat_from' => $calcVatFrom,
@@ -261,7 +259,6 @@ final readonly class Document extends AbstractModel
             'contact_text' => $contactText,
             'currency' => $currency,
             'customer_id' => $customerId,
-            'customer_snapshot' => $customerSnapshot,
             'discount' => $discount,
             'discount_type' => $discountType,
             'document_date' => $documentDate,
@@ -378,28 +375,10 @@ final readonly class Document extends AbstractModel
     public function toArray(): array
     {
         $data = [];
-        if ($this->address !== null) {
-            $nested = $this->address->toArray();
-
-            if ($nested !== []) {
-                $data['address'] = $nested;
-            }
-        } elseif (isset($this->explicit['address'])) {
-            $data['address'] = null;
-        }
         if ($this->advancedDataFields !== []) {
             $data['advanced_data_fields'] = array_map(static fn(AdvancedDataField $item): array => $item->toArray(), $this->advancedDataFields);
         } elseif (isset($this->explicit['advanced_data_fields'])) {
             $data['advanced_data_fields'] = [];
-        }
-        if ($this->labelAddress !== null) {
-            $nested = $this->labelAddress->toArray();
-
-            if ($nested !== []) {
-                $data['label_address'] = $nested;
-            }
-        } elseif (isset($this->explicit['label_address'])) {
-            $data['label_address'] = null;
         }
         if ($this->anonymizeDueDate !== null) {
             $data['anonymize_due_date'] = $this->anonymizeDueDate;
@@ -455,15 +434,6 @@ final readonly class Document extends AbstractModel
             $data['customer_id'] = $this->customerId;
         } elseif (isset($this->explicit['customer_id'])) {
             $data['customer_id'] = null;
-        }
-        if ($this->customerSnapshot !== null) {
-            $nested = $this->customerSnapshot->toArray();
-
-            if ($nested !== []) {
-                $data['customer_snapshot'] = $nested;
-            }
-        } elseif (isset($this->explicit['customer_snapshot'])) {
-            $data['customer_snapshot'] = null;
         }
         if ($this->discount !== null) {
             $data['discount'] = $this->discount;

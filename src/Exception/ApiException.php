@@ -85,6 +85,21 @@ class ApiException extends RuntimeException implements EasybillException
             }
         }
 
-        return mb_substr($body, 0, 500);
+        return self::shorten($body);
+    }
+
+    /**
+     * Return at most the first 500 characters, with invalid UTF-8 replaced by `?`.
+     *
+     * Uses PCRE and JSON because the package does not require `ext-mbstring`.
+     */
+    private static function shorten(string $text): string
+    {
+        if (preg_match('//u', $text) !== 1) {
+            $valid = json_decode((string) json_encode($text, \JSON_INVALID_UTF8_SUBSTITUTE));
+            $text = \is_string($valid) ? str_replace("\u{FFFD}", '?', $valid) : '';
+        }
+
+        return preg_match('/^.{0,500}/su', $text, $matches) === 1 ? $matches[0] : '';
     }
 }

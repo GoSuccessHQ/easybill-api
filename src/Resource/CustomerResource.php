@@ -64,9 +64,14 @@ final class CustomerResource extends AbstractResource
 
     /**
      * Transfer the SEPA mandate of a customer to another payment provider.
+     *
+     * The API answers with the customer ID and the mandate status only, so just `id`
+     * and `paymentProviderMandateStatus` are set on the returned customer.
      */
     public function transferSepaMandate(int $id): Customer
     {
-        return $this->action(Customer::class, Method::Post, self::PATH . "/{$id}/sepa-mandate/transfer");
+        $result = $this->connection->requestJson(Method::Post, self::PATH . "/{$id}/sepa-mandate/transfer");
+
+        return Customer::fromArray(['id' => $result['customer_id'] ?? null, ...$result]);
     }
 }

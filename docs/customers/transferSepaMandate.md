@@ -2,6 +2,9 @@
 
 Transfer the SEPA mandate of a customer to another payment provider.
 
+The API answers with the customer ID and the mandate status only, so just `id`
+and `paymentProviderMandateStatus` are set on the returned customer.
+
 ## Signature
 
 ```php

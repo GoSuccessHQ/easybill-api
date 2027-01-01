@@ -30,7 +30,9 @@ final class GuzzleTransport implements HttpClient
         // return new Response(
         //     statusCode: $psr->getStatusCode(),
         //     body: (string) $psr->getBody(),
-        //     headers: array_map(static fn (array $v): string => implode(', ', $v), $psr->getHeaders()),
+        //     headers: array_change_key_case(
+        //         array_map(static fn (array $v): string => implode(', ', $v), $psr->getHeaders()),
+        //     ),
         // );
 
         return new Response(statusCode: 200, body: '{}');

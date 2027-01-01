@@ -15,6 +15,9 @@ final class FakeClock implements Clock
     /** @var list<float> */
     public array $sleeps = [];
 
+    /** Change of the system clock that happens during the next sleep. */
+    public float $adjustmentDuringSleep = 0.0;
+
     public function __construct(private float $time = 0.0) {}
 
     public function now(): float
@@ -25,6 +28,15 @@ final class FakeClock implements Clock
     public function sleep(float $seconds): void
     {
         $this->sleeps[] = $seconds;
+        $this->time += $seconds + $this->adjustmentDuringSleep;
+        $this->adjustmentDuringSleep = 0.0;
+    }
+
+    /**
+     * Change the time without sleeping, like an adjustment of the system clock.
+     */
+    public function adjust(float $seconds): void
+    {
         $this->time += $seconds;
     }
 

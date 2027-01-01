@@ -24,6 +24,6 @@ final readonly class Response
      */
     public function header(string $name): string
     {
-        return $this->headers[strtolower($name)] ?? '';
+        return array_change_key_case($this->headers)[strtolower($name)] ?? '';
     }
 }

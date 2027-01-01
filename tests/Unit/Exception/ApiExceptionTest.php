@@ -49,4 +49,41 @@ final class ApiExceptionTest extends TestCase
     {
         self::assertNull(RateLimitException::parseRetryAfter(''));
     }
+
+    public function testWorksWithoutUndeclaredExtensions(): void
+    {
+        $process = proc_open(
+            [
+                \PHP_BINARY,
+                '-d',
+                'display_errors=1',
+                '-d',
+                'disable_functions=mb_substr,ctype_digit',
+                __DIR__ . '/../../Support/errors-without-optional-extensions.php',
+            ],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+        );
+        self::assertIsResource($process);
+
+        $output = stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+        proc_close($process);
+
+        self::assertSame("easybill API request failed with HTTP 400: Bad Request\n30\n", $output);
+    }
+
+    public function testShortensALongBodyWithoutSplittingCharacters(): void
+    {
+        $exception = ApiException::fromResponse(new Response(400, str_repeat('ü', 600)));
+
+        self::assertStringEndsWith(': ' . str_repeat('ü', 500), $exception->getMessage());
+    }
+
+    public function testReplacesInvalidUtf8InTheMessage(): void
+    {
+        $exception = ApiException::fromResponse(new Response(400, "Ung\xFCltig: ü"));
+
+        self::assertStringEndsWith(': Ung?ltig: ü', $exception->getMessage());
+    }
 }

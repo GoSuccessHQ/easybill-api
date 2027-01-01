@@ -39,7 +39,7 @@ final class RateLimitException extends ApiException
             return null;
         }
 
-        if (ctype_digit($value)) {
+        if (preg_match('/^[0-9]+$/D', $value) === 1) {
             return (int) $value;
         }
 

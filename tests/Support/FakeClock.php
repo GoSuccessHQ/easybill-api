@@ -28,6 +28,14 @@ final class FakeClock implements Clock
         $this->time += $seconds;
     }
 
+    /**
+     * Change the time without sleeping, like an adjustment of the system clock.
+     */
+    public function adjust(float $seconds): void
+    {
+        $this->time += $seconds;
+    }
+
     public function totalSlept(): float
     {
         return array_sum($this->sleeps);

@@ -48,6 +48,7 @@ final class SlidingWindowRateLimiter implements RateLimiter
     public function acquire(): void
     {
         $now = $this->clock->now();
+        $this->followClockSetBack($now);
         $this->prune($now);
 
         if (\count($this->timestamps) >= $this->maxRequests) {
@@ -59,10 +60,24 @@ final class SlidingWindowRateLimiter implements RateLimiter
             }
 
             $now = $this->clock->now();
+            $this->followClockSetBack($now);
             $this->prune($now);
         }
 
         $this->timestamps[] = $now;
+    }
+
+    /**
+     * Shift the timestamps when the clock has been set back, so that none of them lies
+     * in the future and no wait exceeds the window.
+     */
+    private function followClockSetBack(float $now): void
+    {
+        $ahead = ($this->timestamps[\count($this->timestamps) - 1] ?? $now) - $now;
+
+        if ($ahead > 0.0) {
+            $this->timestamps = array_map(static fn(float $timestamp): float => $timestamp - $ahead, $this->timestamps);
+        }
     }
 
     /**

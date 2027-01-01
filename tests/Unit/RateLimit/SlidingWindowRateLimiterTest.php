@@ -54,6 +54,33 @@ final class SlidingWindowRateLimiterTest extends TestCase
         self::assertGreaterThanOrEqual(120.0, $clock->totalSlept());
     }
 
+    public function testWaitsNoLongerThanTheWindowWhenTheClockIsSetBack(): void
+    {
+        $clock = new FakeClock(10_000.0);
+        $limiter = new SlidingWindowRateLimiter(maxRequests: 1, windowSeconds: 60.0, clock: $clock);
+
+        $limiter->acquire();
+        $clock->adjust(-3600.0);
+        $limiter->acquire();
+
+        self::assertSame([60.0], $clock->sleeps);
+    }
+
+    public function testKeepsTheSpacingOfEarlierRequestsWhenTheClockIsSetBack(): void
+    {
+        $clock = new FakeClock(10_000.0);
+        $limiter = new SlidingWindowRateLimiter(maxRequests: 2, windowSeconds: 60.0, clock: $clock);
+
+        $limiter->acquire();
+        $clock->adjust(20.0);
+        $limiter->acquire();
+        $clock->adjust(-3600.0);
+        $limiter->acquire();
+        $limiter->acquire();
+
+        self::assertSame([40.0, 20.0], $clock->sleeps);
+    }
+
     public function testRejectsInvalidLimit(): void
     {
         $this->expectException(InvalidArgumentException::class);

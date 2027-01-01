@@ -101,7 +101,9 @@ final class Connection
 
             $status = $response->statusCode;
 
-            if ($status >= 200 && $status < 400) {
+            // The transport does not follow redirects, so a 3xx means the request was not
+            // carried out.
+            if ($status >= 200 && $status < 300) {
                 return $response;
             }
 

@@ -138,6 +138,31 @@ final class ConnectionTest extends TestCase
         $connection->requestJson(Method::Get, 'customers/999');
     }
 
+    public function testTreatsARedirectAsAnError(): void
+    {
+        $http = new MockHttpClient(new Response(301, '', ['location' => 'https://example.com/']));
+        $connection = new Connection($this->config(), $http, new SpyRateLimiter(), new FakeClock());
+
+        try {
+            $connection->requestJson(Method::Delete, 'customers/5');
+            self::fail('Expected an ApiException.');
+        } catch (ApiException $e) {
+            self::assertSame(301, $e->statusCode);
+        }
+
+        self::assertSame(1, $http->callCount());
+    }
+
+    public function testDoesNotReturnARedirectBodyAsADownload(): void
+    {
+        $http = new MockHttpClient(new Response(302, '<html>Found</html>'));
+        $connection = new Connection($this->config(), $http, new SpyRateLimiter(), new FakeClock());
+
+        $this->expectException(ApiException::class);
+
+        $connection->requestRaw(Method::Get, 'documents/5/pdf');
+    }
+
     public function testRetriesTransportErrorsThenGivesUp(): void
     {
         $http = new MockHttpClient(

@@ -316,6 +316,18 @@ function collectProperties(string $name, array $def): array
     return ['props' => $props, 'readOnly' => $readOnly, 'listItem' => $listItem];
 }
 
+/**
+ * Whether a property references a definition that is read-only as a whole.
+ *
+ * @param array<string, mixed> $schema
+ */
+function refersToReadOnlyDefinition(array $schema): bool
+{
+    global $definitions;
+
+    return isset($schema['$ref']) && ($definitions[basename((string) $schema['$ref'])]['readOnly'] ?? false) === true;
+}
+
 function isListing(array $def): bool
 {
     foreach ($def['allOf'] ?? [] as $schema) {
@@ -525,8 +537,13 @@ function generateModel(string $name, array $props, array $readOnly, bool $listin
             $ctorParams[] = "        {$paramType} \${$phpName} = Undefined::Value,";
             $empty = $isList ? '[]' : 'null';
             $ctorBody[] = "        \$this->{$phpName} = \${$phpName} instanceof Undefined ? {$empty} : \${$phpName};";
-            $explicitArgs[] = "            '{$jsonKey}' => \${$phpName},";
-            $toLines[] = toLine($jsonKey, $phpName, $type);
+
+            // A reference to a read-only definition is never sent. Its parameter keeps
+            // accepting the sentinel, so the constructor signature stays as it is.
+            if (!refersToReadOnlyDefinition($schema)) {
+                $explicitArgs[] = "            '{$jsonKey}' => \${$phpName},";
+                $toLines[] = toLine($jsonKey, $phpName, $type);
+            }
         } else {
             if ($docType !== null) {
                 $ctorDoc[] = "     * @param {$docType} \${$phpName}";

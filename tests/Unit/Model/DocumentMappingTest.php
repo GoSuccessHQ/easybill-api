@@ -54,4 +54,22 @@ final class DocumentMappingTest extends TestCase
         self::assertSame([['description' => 'Item A']], $payload['items']);
         self::assertArrayNotHasKey('address', $payload);
     }
+
+    public function testOmitsTheReadOnlyCustomerSnapshotOfAFetchedDocument(): void
+    {
+        $document = Document::fromArray([
+            'title' => 'Invoice',
+            'customer_snapshot' => ['company_name' => 'ACME GmbH', 'bank_iban' => 'DE00'],
+        ]);
+
+        self::assertSame('ACME GmbH', $document->customerSnapshot?->companyName);
+        self::assertSame(['title' => 'Invoice'], $document->toArray());
+    }
+
+    public function testOmitsReadOnlyNestedObjectsEvenWhenSetToNull(): void
+    {
+        $document = new Document(address: null, labelAddress: null, customerSnapshot: null, title: 'Invoice');
+
+        self::assertSame(['title' => 'Invoice'], $document->toArray());
+    }
 }

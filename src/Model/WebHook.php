@@ -55,7 +55,6 @@ final readonly class WebHook extends AbstractModel
             'description' => $description,
             'events' => $events,
             'is_active' => $isActive,
-            'last_response' => $lastResponse,
             'secret' => $secret,
             'url' => $url,
         ]);
@@ -97,15 +96,6 @@ final readonly class WebHook extends AbstractModel
             $data['is_active'] = $this->isActive;
         } elseif (isset($this->explicit['is_active'])) {
             $data['is_active'] = null;
-        }
-        if ($this->lastResponse !== null) {
-            $nested = $this->lastResponse->toArray();
-
-            if ($nested !== []) {
-                $data['last_response'] = $nested;
-            }
-        } elseif (isset($this->explicit['last_response'])) {
-            $data['last_response'] = null;
         }
         if ($this->secret !== null) {
             $data['secret'] = $this->secret;

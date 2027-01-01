@@ -8,6 +8,7 @@ use GoSuccess\Easybill\RateLimit\SlidingWindowRateLimiter;
 use GoSuccess\Easybill\Tests\Support\FakeClock;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(SlidingWindowRateLimiter::class)]
@@ -79,6 +80,26 @@ final class SlidingWindowRateLimiterTest extends TestCase
         $limiter->acquire();
 
         self::assertSame([40.0, 20.0], $clock->sleeps);
+    }
+
+    #[TestWith([-5.0])]
+    #[TestWith([-3600.0])]
+    public function testKeepsTheLimitWhenTheClockIsSetBackDuringTheWait(float $adjustment): void
+    {
+        $clock = new FakeClock(10_000.0);
+        $limiter = new SlidingWindowRateLimiter(maxRequests: 3, windowSeconds: 60.0, clock: $clock);
+
+        $limiter->acquire(); // after 0 s
+        $clock->adjust(50.0);
+        $limiter->acquire(); // after 50 s
+        $clock->adjust(1.0);
+        $limiter->acquire(); // after 51 s
+        $clock->adjustmentDuringSleep = $adjustment;
+        $limiter->acquire(); // after 60 s
+        $limiter->acquire(); // after 110 s, when the second request leaves the window
+        $limiter->acquire(); // after 111 s
+
+        self::assertEqualsWithDelta([9.0, 50.0, 1.0], $clock->sleeps, 1e-6);
     }
 
     public function testRejectsInvalidLimit(): void

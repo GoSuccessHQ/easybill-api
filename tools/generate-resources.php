@@ -167,7 +167,20 @@ function capabilityMethods(array $caps, string $model, string $var): string
 
 function extraTransferSepaMandate(): string
 {
-    return "\n\n    /**\n     * Transfer the SEPA mandate of a customer to another payment provider.\n     */\n    public function transferSepaMandate(int \$id): Customer\n    {\n        return \$this->action(Customer::class, Method::Post, self::PATH . \"/{\$id}/sepa-mandate/transfer\");\n    }";
+    return "\n\n" . <<<'PHP'
+            /**
+             * Transfer the SEPA mandate of a customer to another payment provider.
+             *
+             * The API answers with the customer ID and the mandate status only, so just `id`
+             * and `paymentProviderMandateStatus` are set on the returned customer.
+             */
+            public function transferSepaMandate(int $id): Customer
+            {
+                $result = $this->connection->requestJson(Method::Post, self::PATH . "/{$id}/sepa-mandate/transfer");
+
+                return Customer::fromArray(['id' => $result['customer_id'] ?? null, ...$result]);
+            }
+        PHP;
 }
 
 function extraAttachmentContent(): string
